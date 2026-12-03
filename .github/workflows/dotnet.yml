@@ -1,0 +1,29 @@
+name: .NET CI # GitHub'da Actions sekmesinde görünecek iş akışı adı.
+
+on: # Bu otomasyonun ne zaman tetikleneceğini belirler.
+  push: # main dalına her kod gönderildiğinde çalışır.
+    branches: [ main ]
+  pull_request: # main dalına açılan her Pull Request'te çalışır.
+    branches: [ main ]
+
+jobs: # Çalıştırılacak görevler listesi.
+  build-and-test: # Görevin kimlik adı.
+    runs-on: ubuntu-latest # GitHub'ın ücretsiz Linux sanal makinesinde çalıştırır (Windows'tan hızlı açılır).
+
+    steps: # Sırayla çalışacak adımlar.
+      - name: Checkout repository # GitHub'daki kodumuzu sanal makineye indirir.
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 # Makineye .NET 10 SDK'sını kurar.
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x' # En güncel 10.0.x sürümünü seçer.
+
+      - name: Restore dependencies # NuGet paketlerini indirir.
+        run: dotnet restore
+
+      - name: Build # Projeyi Release modunda derler (--no-restore: az önce indirdiğimiz paketleri tekrar aramaz).
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Test # Tüm xUnit birim ve entegrasyon testlerini çalıştırır.
+        run: dotnet test --no-build --configuration Release --verbosity normal
