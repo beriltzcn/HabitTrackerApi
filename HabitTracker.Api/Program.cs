@@ -28,3 +28,5 @@ app.UseHttpsRedirection();
 app.MapHabitEndpoints();
 
 app.Run();
+
+public partial class Program { }
