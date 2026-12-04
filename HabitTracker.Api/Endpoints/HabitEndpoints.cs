@@ -23,11 +23,19 @@ public static class HabitEndpoints
 
     private static async Task<IResult> GetAll(AppDbContext db, CancellationToken ct)
     {
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
         var habits = await db.Habits
             .AsNoTracking()
             .OrderByDescending(h => h.CreatedAtUtc)
             .Select(h => new HabitResponse(
-                h.Id, h.Title, h.Description, h.TargetDaysPerWeek, h.CreatedAtUtc, h.Completions.Count))
+                h.Id,
+                h.Title,
+                h.Description,
+                h.TargetDaysPerWeek,
+                h.CreatedAtUtc,
+                h.Completions.Count,
+                h.Completions.Any(c => c.CompletedAtUtc == today)))
             .ToListAsync(ct);
 
         return Results.Ok(habits);
@@ -61,7 +69,7 @@ public static class HabitEndpoints
         await db.SaveChangesAsync(ct);
 
         var response = new HabitResponse(
-            habit.Id, habit.Title, habit.Description, habit.TargetDaysPerWeek, habit.CreatedAtUtc, 0);
+           habit.Id, habit.Title, habit.Description, habit.TargetDaysPerWeek, habit.CreatedAtUtc, 0, false);   
 
         return Results.CreatedAtRoute("GetHabitById", new { id = habit.Id }, response);
     }
@@ -74,10 +82,12 @@ public static class HabitEndpoints
         habit.Update(request.Title, request.Description, request.TargetDaysPerWeek);
         await db.SaveChangesAsync(ct);
 
+        var today = DateOnly.FromDateTime(DateTime.UtcNow);
         var totalCompletions = await db.HabitCompletions.CountAsync(c => c.HabitId == id, ct);
+        var isCompletedToday = await db.HabitCompletions.AnyAsync(c => c.HabitId == id && c.CompletedAtUtc == today, ct);
 
         return Results.Ok(new HabitResponse(
-            habit.Id, habit.Title, habit.Description, habit.TargetDaysPerWeek, habit.CreatedAtUtc, totalCompletions));
+            habit.Id, habit.Title, habit.Description, habit.TargetDaysPerWeek, habit.CreatedAtUtc, totalCompletions, isCompletedToday));
     }
 
     private static async Task<IResult> Delete(int id, AppDbContext db, CancellationToken ct)

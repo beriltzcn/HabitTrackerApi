@@ -36,7 +36,8 @@ public sealed record HabitResponse(
     string? Description,
     int TargetDaysPerWeek,
     DateTime CreatedAtUtc,
-    int TotalCompletions);
+    int TotalCompletions,
+    bool IsCompletedToday);
 
 public sealed record HabitCompletionResponse(
     int Id,

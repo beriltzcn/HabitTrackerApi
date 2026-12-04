@@ -93,3 +93,12 @@ button {
     display: flex;
     gap: 8px;
 }
+
+button.done {
+    background: #16a34a;
+    cursor: default;
+}
+
+button:disabled {
+    opacity: 0.85;
+}

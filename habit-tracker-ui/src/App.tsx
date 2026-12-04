@@ -9,6 +9,7 @@ interface Habit {
     targetDaysPerWeek: number;
     createdAtUtc: string;
     totalCompletions: number;
+    isCompletedToday: boolean;
 }
 
 export default function App() {
@@ -157,7 +158,13 @@ export default function App() {
                                 </small>
                             </div>
                             <div className="actions">
-                                <button onClick={() => handleComplete(h.id)}>Bugün Yaptım</button>
+                                <button
+                                    className={h.isCompletedToday ? 'done' : ''}
+                                    disabled={h.isCompletedToday}
+                                    onClick={() => handleComplete(h.id)}
+                                >
+                                    {h.isCompletedToday ? 'Tamamlandı ✓' : 'Bugün Yaptım'}
+                                </button>
                                 <button className="danger" onClick={() => handleDelete(h.id)}>
                                     Sil
                                 </button>
