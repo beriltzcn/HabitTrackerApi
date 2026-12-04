@@ -51,7 +51,7 @@ public class HabitEndpointsTests(HabitApiFixture fixture) : IClassFixture<HabitA
     [Fact]
     public async Task PostHabit_WithEmptyTitle_ReturnsBadRequest()
     {
-        var request = new CreateHabitRequest("", "Açıklama", 5);
+        var request = new CreateHabitRequest("", "Description", 5);
 
         var response = await _client.PostAsJsonAsync("/api/habits", request);
 
@@ -61,14 +61,14 @@ public class HabitEndpointsTests(HabitApiFixture fixture) : IClassFixture<HabitA
     [Fact]
     public async Task PostAndGetHabit_WorksEndToEnd()
     {
-        var request = new CreateHabitRequest("Koşu", "30 dk", 4);
+        var request = new CreateHabitRequest("Running", "30 min", 4);
 
         var createResponse = await _client.PostAsJsonAsync("/api/habits", request);
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
 
         var created = await createResponse.Content.ReadFromJsonAsync<HabitResponse>();
         Assert.NotNull(created);
-        Assert.Equal("Koşu", created.Title);
+        Assert.Equal("Running", created.Title);
 
         var detailResponse = await _client.GetAsync($"/api/habits/{created.Id}");
         Assert.Equal(HttpStatusCode.OK, detailResponse.StatusCode);
@@ -77,17 +77,17 @@ public class HabitEndpointsTests(HabitApiFixture fixture) : IClassFixture<HabitA
     [Fact]
     public async Task CompleteHabit_TwiceOnSameDay_ReturnsConflict()
     {
-        var create = await _client.PostAsJsonAsync("/api/habits", new CreateHabitRequest("Meditasyon", null, 7));
+        var create = await _client.PostAsJsonAsync("/api/habits", new CreateHabitRequest("Meditation", null, 7));
         var created = await create.Content.ReadFromJsonAsync<HabitResponse>();
         var date = new DateOnly(2026, 12, 3);
 
         var first = await _client.PostAsJsonAsync(
             $"/api/habits/{created!.Id}/completions",
-            new CompleteHabitRequest(date, "İlk gün"));
+            new CompleteHabitRequest(date, "First day"));
 
         var second = await _client.PostAsJsonAsync(
             $"/api/habits/{created.Id}/completions",
-            new CompleteHabitRequest(date, "Tekrar"));
+            new CompleteHabitRequest(date, "Retry"));
 
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);

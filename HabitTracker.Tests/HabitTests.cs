@@ -7,9 +7,9 @@ public class HabitTests
     [Fact]
     public void Create_ShouldTrimTitle_AndConvertWhitespaceDescriptionToNull()
     {
-        var habit = Habit.Create(" Su iç ", "   ", 7);
+        var habit = Habit.Create(" Drink Water ", "   ", 7);
 
-        Assert.Equal("Su iç", habit.Title);
+        Assert.Equal("Drink Water", habit.Title);
         Assert.Null(habit.Description);
         Assert.Equal(7, habit.TargetDaysPerWeek);
     }
@@ -17,12 +17,12 @@ public class HabitTests
     [Fact]
     public void Update_ShouldTrimFields_AndChangeValues()
     {
-        var habit = Habit.Create("Eski Başlık", null, 3);
+        var habit = Habit.Create("Old Title", null, 3);
 
-        habit.Update(" Kitap Oku ", " Her akşam 20 sayfa ", 5);
+        habit.Update(" Read a Book ", " 20 pages every evening ", 5);
 
-        Assert.Equal("Kitap Oku", habit.Title);
-        Assert.Equal("Her akşam 20 sayfa", habit.Description);
+        Assert.Equal("Read a Book", habit.Title);
+        Assert.Equal("20 pages every evening", habit.Description);
         Assert.Equal(5, habit.TargetDaysPerWeek);
     }
 
@@ -31,11 +31,11 @@ public class HabitTests
     {
         var date = new DateOnly(2026, 12, 3);
 
-        var completion = HabitCompletion.Create(1, date, "  2.5L içtim  ");
+        var completion = HabitCompletion.Create(1, date, "  Drank 2.5L  ");
 
         Assert.Equal(1, completion.HabitId);
         Assert.Equal(date, completion.CompletedAtUtc);
-        Assert.Equal("2.5L içtim", completion.Note);
+        Assert.Equal("Drank 2.5L", completion.Note);
     }
 }
 

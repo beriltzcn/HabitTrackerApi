@@ -22,7 +22,7 @@ export default function App() {
 
     async function loadHabits() {
         const res = await fetch(API_URL);
-        if (!res.ok) throw new Error('Alışkanlıklar yüklenemedi.');
+        if (!res.ok) throw new Error('Failed to load habits.');
         const data: Habit[] = await res.json();
         setHabits(data);
     }
@@ -32,7 +32,7 @@ export default function App() {
 
         fetch(API_URL)
             .then((res) => {
-                if (!res.ok) throw new Error('Alışkanlıklar yüklenemedi.');
+                if (!res.ok) throw new Error('Failed to load habits.');
                 return res.json() as Promise<Habit[]>;
             })
             .then((data) => {
@@ -40,7 +40,7 @@ export default function App() {
             })
             .catch((err) => {
                 if (!cancelled) {
-                    setMessage(err instanceof Error ? err.message : 'Bağlantı hatası.');
+                    setMessage(err instanceof Error ? err.message : 'Connection error.');
                 }
             })
             .finally(() => {
@@ -70,7 +70,7 @@ export default function App() {
             const problem = await res.json().catch(() => null);
             const firstError = problem?.errors
                 ? (Object.values(problem.errors).flat()[0] as string)
-                : 'Kayıt eklenemedi.';
+                : 'Failed to create habit.';
             setMessage(firstError);
             return;
         }
@@ -90,12 +90,12 @@ export default function App() {
         });
 
         if (res.status === 409) {
-            setMessage('Bu alışkanlık bugün zaten tamamlandı.');
+            setMessage('This habit is already completed today.');
             return;
         }
 
         if (!res.ok) {
-            setMessage('Tamamlama kaydedilemedi.');
+            setMessage('Failed to record completion.');
             return;
         }
 
@@ -117,18 +117,18 @@ export default function App() {
             <form className="habit-form" onSubmit={handleCreate}>
                 <input
                     type="text"
-                    placeholder="Alışkanlık adı (ör. Su İç)"
+                    placeholder="Habit title (e.g. Drink Water)"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                 />
                 <input
                     type="text"
-                    placeholder="Açıklama (opsiyonel)"
+                    placeholder="Description (optional)"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                 />
                 <label>
-                    Haftalık hedef (gün):
+                    Weekly target (days):
                     <input
                         type="number"
                         min={1}
@@ -137,15 +137,15 @@ export default function App() {
                         onChange={(e) => setTargetDaysPerWeek(Number(e.target.value))}
                     />
                 </label>
-                <button type="submit">Ekle</button>
+                <button type="submit">Add</button>
             </form>
 
             {message && <p className="alert">{message}</p>}
 
             {loading ? (
-                <p>Yükleniyor...</p>
+                <p>Loading...</p>
             ) : habits.length === 0 ? (
-                <p>Henüz alışkanlık yok.</p>
+                <p>No habits yet.</p>
             ) : (
                 <ul className="habit-list">
                     {habits.map((h) => (
@@ -154,7 +154,7 @@ export default function App() {
                                 <strong>{h.title}</strong>
                                 {h.description && <p className="desc">{h.description}</p>}
                                 <small>
-                                    Hedef: {h.targetDaysPerWeek} gün/hafta · Toplam: {h.totalCompletions} kez
+                                    Target: {h.targetDaysPerWeek} days/week · Total: {h.totalCompletions} times
                                 </small>
                             </div>
                             <div className="actions">
@@ -163,10 +163,10 @@ export default function App() {
                                     disabled={h.isCompletedToday}
                                     onClick={() => handleComplete(h.id)}
                                 >
-                                    {h.isCompletedToday ? 'Tamamlandı ✓' : 'Bugün Yaptım'}
+                                    {h.isCompletedToday ? 'Completed ✓' : 'Complete Today'}
                                 </button>
                                 <button className="danger" onClick={() => handleDelete(h.id)}>
-                                    Sil
+                                    Delete
                                 </button>
                             </div>
                         </li>
